@@ -135,6 +135,7 @@ class HomeController extends Controller
                 ->where('posts.is_delete', false)
                 ->whereNull('posts.ref_id')
                 ->where('posts.is_trophy', true)
+                ->where('posts.analysis', 'like', '%Deer Status: Dead%')
                 ->excludeRescoreVersions()
                 ->orderByDesc('posts.score')
                 ->orderByDesc('posts.id')
