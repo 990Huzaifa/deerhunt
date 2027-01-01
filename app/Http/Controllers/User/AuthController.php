@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Services\EngagementTrackingService;
 use App\Services\MailingApiService;
+use App\Services\PostRescoreReminderService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 use Str;
@@ -25,13 +26,16 @@ class AuthController extends Controller
 {
     protected EngagementTrackingService $engagementTracking;
     protected MailingApiService $mailingApi;
+    protected PostRescoreReminderService $rescoreReminderService;
 
     public function __construct(
         EngagementTrackingService $engagementTracking,
-        MailingApiService $mailingApi
+        MailingApiService $mailingApi,
+        PostRescoreReminderService $rescoreReminderService
     ) {
         $this->engagementTracking = $engagementTracking;
         $this->mailingApi = $mailingApi;
+        $this->rescoreReminderService = $rescoreReminderService;
     }
 
     public function signin(Request $request): JsonResponse
@@ -405,6 +409,8 @@ class AuthController extends Controller
         $user->update([
             'is_delete' => 1,
         ]);
+
+        $this->rescoreReminderService->deactivateForUser($user->id);
         
         return response()->json([
                 'message' => 'User Deleted successfully',

@@ -25,6 +25,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:process-engagement-push-notifications')
             ->everyFiveMinutes()
             ->withoutOverlapping(45);
+        $schedule->command('app:process-rescore-reminders')
+            ->everyFiveMinutes()
+            ->withoutOverlapping(45);
         // $schedule->command('backup:database')->daily();
         // $schedule->command('inspire')->hourly();
     }

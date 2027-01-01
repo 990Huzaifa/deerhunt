@@ -66,6 +66,11 @@ class Post extends Model
         return $this->belongsTo(Post::class, 'linked_post_id');
     }
 
+    public function rescoreReminder()
+    {
+        return $this->hasOne(PostRescoreReminder::class, 'root_post_id');
+    }
+
     public function scopeExcludeRescoreVersions($query)
     {
         return $query->whereNotExists(function ($sub) {

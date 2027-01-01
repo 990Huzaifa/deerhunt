@@ -9,6 +9,7 @@ use App\Http\Controllers\User\HomeController;
 use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\LeadController;
 use App\Http\Controllers\User\PostController;
+use App\Http\Controllers\User\PostRescoreReminderController;
 use App\Http\Controllers\User\PaymentController;
 use App\Http\Controllers\User\PremiumController;
 use App\Http\Controllers\User\ProfileController;
@@ -96,6 +97,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::post('re-score-post/{id}',[PostController::class,'reScore']);
         Route::get('re-score-history/{id}',[PostController::class,'reScoreHistory']);
+        Route::get('post/{id}/rescore-reminder', [PostRescoreReminderController::class, 'show']);
+        Route::post('post/{id}/rescore-reminder', [PostRescoreReminderController::class, 'store']);
+        Route::put('post/{id}/rescore-reminder', [PostRescoreReminderController::class, 'update']);
+        Route::put('post/{id}/rescore-reminder/on', [PostRescoreReminderController::class, 'turnOn']);
+        Route::put('post/{id}/rescore-reminder/off', [PostRescoreReminderController::class, 'turnOff']);
+        Route::get('post/{id}/rescore-reminder/preview', [PostRescoreReminderController::class, 'preview']);
         Route::post('v3/post',[PostController::class,'storeV3']);
         Route::post('p2p/{id}',[PostController::class,'P2P']);
         Route::put('delete-post/{id}',[PostController::class,'deletePost']);

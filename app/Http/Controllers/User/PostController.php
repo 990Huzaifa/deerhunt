@@ -19,6 +19,7 @@ use App\Models\PostComment;
 use App\Models\Follow;
 use App\Services\EngagementTrackingService;
 use App\Services\NotificationService;
+use App\Services\PostRescoreReminderService;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class PostController extends Controller
@@ -29,13 +30,16 @@ class PostController extends Controller
     // connect firebase service
     protected $notificationService;
     protected EngagementTrackingService $engagementTracking;
+    protected PostRescoreReminderService $rescoreReminderService;
 
     public function __construct(
         NotificationService $notificationService,
-        EngagementTrackingService $engagementTracking
+        EngagementTrackingService $engagementTracking,
+        PostRescoreReminderService $rescoreReminderService
     ) {
         $this->notificationService = $notificationService;
         $this->engagementTracking = $engagementTracking;
+        $this->rescoreReminderService = $rescoreReminderService;
     }
 
 
@@ -588,6 +592,7 @@ class PostController extends Controller
             if ($post->user_id != $user->id) throw new Exception('Unauthorized', 403);
             $post->is_delete = true;
             $post->save();
+            $this->rescoreReminderService->deactivateForPost($post);
             return response()->json(['message' => 'Post deleted'], 200);
         } catch (QueryException $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -622,6 +627,9 @@ class PostController extends Controller
             }
 
             $post->save();
+            if ($all) {
+                $this->rescoreReminderService->deactivateForPost($post);
+            }
             return response()->json(['message' => 'Post deleted'], 200);
         } catch (QueryException $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -803,6 +811,8 @@ class PostController extends Controller
             Post::whereIn('id', $postIds)
                 ->where('user_id', $user->id) // Ensure user owns the posts
                 ->update(['is_delete' => true]);
+
+            $this->rescoreReminderService->deactivateForPostIds($postIds);
 
             return response()->json(['message' => 'Posts deleted successfully'], 200);
         } catch (QueryException $e) {
