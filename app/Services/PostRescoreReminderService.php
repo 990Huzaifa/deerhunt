@@ -400,9 +400,9 @@ class PostRescoreReminderService
             'hard_antler_month' => $reminder->hard_antler_month,
             'hard_antler_day' => $reminder->hard_antler_day,
             'is_active' => $reminder->is_active,
-            'next_fire_at' => optional($reminder->next_fire_at)?->utc()->toIso8601String(),
+            'next_fire_at' => $reminder->next_fire_at?->utc()->toIso8601String(),
             'next_kind' => $reminder->next_kind,
-            'last_sent_at' => optional($reminder->last_sent_at)?->utc()->toIso8601String(),
+            'last_sent_at' => $reminder->last_sent_at?->utc()->toIso8601String(),
             'last_sent_kind' => $reminder->last_sent_kind,
             'growth_reminder' => [
                 'frequency' => $reminder->frequency,
